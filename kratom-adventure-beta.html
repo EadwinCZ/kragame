@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cesta ke Stromu · Beta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold:#c9a84c; --gold2:#e8c46a; --cream:#f4ead5; --text:#e8dcc8;
+      --leaf:#2d6b42; --red:#c0392b;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html,body{width:100%;height:100%;overflow:hidden;background:#020a05;}
+
+    #game{
+      position:relative;width:100%;height:100vh;
+      max-width:960px;max-height:640px;
+      margin:auto;overflow:hidden;
+      font-family:'Crimson Text',Georgia,serif;
+    }
+
+    /* ── BACKGROUNDS ── */
+    #bg{position:absolute;inset:0;transition:background 1.2s ease;}
+    .bg-title{background:radial-gradient(ellipse 25% 20% at 72% 18%,rgba(255,220,100,.15) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 50% 100%,#1e4a30 0%,transparent 60%),linear-gradient(to bottom,#010603 0%,#081510 50%,#0d2118 100%);}
+    .bg-prague{background:radial-gradient(ellipse 18% 14% at 68% 14%,rgba(200,220,255,.18) 0%,transparent 60%),radial-gradient(ellipse 100% 30% at 50% 100%,#141928 0%,transparent 50%),linear-gradient(to bottom,#03060e 0%,#08102a 50%,#0f1540 100%);}
+    .bg-bangkok{background:radial-gradient(ellipse 30% 30% at 50% 35%,rgba(255,140,0,.35) 0%,transparent 70%),linear-gradient(to bottom,#130600 0%,#7a2000 25%,#c95820 55%,#e87a30 70%,#ffb060 85%,#ffe0b0 100%);}
+    .bg-market{background:radial-gradient(ellipse 50% 40% at 50% 20%,rgba(255,200,80,.25) 0%,transparent 60%),linear-gradient(to bottom,#130d00 0%,#261800 30%,#382510 60%,#4a3318 100%);}
+    .bg-village{background:radial-gradient(ellipse 40% 30% at 30% 25%,rgba(255,200,120,.12) 0%,transparent 60%),linear-gradient(to bottom,#0a0d04 0%,#141a08 30%,#1c2510 60%,#0f1a0a 100%);}
+    .bg-jungle{background:radial-gradient(ellipse 35% 60% at 50% 0%,rgba(80,180,100,.08) 0%,transparent 70%),radial-gradient(ellipse 100% 45% at 50% 100%,#081810 0%,transparent 55%),linear-gradient(to bottom,#010602 0%,#041208 20%,#0a1c12 50%,#081510 100%);}
+    .bg-bali{background:radial-gradient(ellipse 50% 40% at 50% 30%,rgba(255,160,60,.2) 0%,transparent 70%),linear-gradient(to bottom,#0a0500 0%,#1a0e05 30%,#2a1a0a 55%,#3a2510 100%);}
+    .bg-tree{background:radial-gradient(ellipse 38% 55% at 50% 65%,rgba(201,168,76,.2) 0%,transparent 60%),radial-gradient(ellipse 55% 28% at 50% 18%,rgba(255,200,100,.12) 0%,transparent 70%),linear-gradient(to bottom,#040d06 0%,#0d2016 40%,#132a1c 70%,#183622 100%);}
+    .bg-fire{background:radial-gradient(ellipse 55% 65% at 38% 72%,rgba(255,120,30,.28) 0%,transparent 60%),linear-gradient(to bottom,#060401 0%,#160b04 40%,#0c0703 100%);}
+    .bg-return{background:radial-gradient(ellipse 28% 28% at 50% 52%,rgba(255,210,140,.22) 0%,transparent 60%),linear-gradient(to bottom,#010406 0%,#040e18 30%,#081c2c 60%,#10283a 100%);}
+    .bg-end-a{background:radial-gradient(ellipse 45% 45% at 50% 55%,rgba(45,107,66,.35) 0%,transparent 65%),linear-gradient(to bottom,#020806 0%,#081510 40%,#0d2018 100%);}
+    .bg-end-b{background:radial-gradient(ellipse 40% 40% at 50% 55%,rgba(100,130,90,.2) 0%,transparent 65%),linear-gradient(to bottom,#04080a 0%,#0a1218 40%,#10202a 100%);}
+    .bg-end-c{background:radial-gradient(ellipse 30% 30% at 50% 60%,rgba(80,80,100,.2) 0%,transparent 65%),linear-gradient(to bottom,#060608 0%,#101018 40%,#181828 100%);}
+
+    /* ── ART LAYER ── */
+    #art{position:absolute;inset:0;pointer-events:none;}
+    .star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d,3s) ease-in-out infinite alternate;animation-delay:var(--dl,0s);}
+    @keyframes twinkle{from{opacity:var(--a,.4);transform:scale(1);}to{opacity:1;transform:scale(1.4);}}
+    .moon{position:absolute;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fffce0,#ffd070);box-shadow:0 0 28px rgba(255,220,100,.4),0 0 60px rgba(255,200,80,.12);top:11%;right:20%;}
+    .tree-sil{position:absolute;bottom:0;background:#010603;clip-path:polygon(50% 0%,20% 60%,35% 55%,15% 85%,30% 80%,10% 100%,90% 100%,70% 80%,85% 85%,65% 55%,80% 60%);}
+    .particle{position:absolute;border-radius:50%;animation:pfloat var(--dur,6s) ease-in-out infinite;animation-delay:var(--dl,0s);opacity:0;}
+    @keyframes pfloat{0%{transform:translate(0,0) scale(1);opacity:0;}15%{opacity:var(--mop,.7);}85%{opacity:var(--mop,.7);}100%{transform:translate(var(--tx,20px),var(--ty,-60px)) scale(.5);opacity:0;}}
+    @keyframes leaffall{0%{transform:translate(0,-10px) rotate(0deg);opacity:0;}8%{opacity:.9;}92%{opacity:.7;}100%{transform:translate(var(--lx,-30px),110vh) rotate(380deg);opacity:0;}}
+    .leaf{position:absolute;width:9px;height:14px;border-radius:0 65% 0 65%;animation:leaffall var(--ld,9s) linear infinite;animation-delay:var(--ldl,0s);}
+    @keyframes flamepulse{0%,100%{transform:scaleY(1) scaleX(1);}50%{transform:scaleY(1.15) scaleX(.9);}}
+    .flame{position:absolute;border-radius:50% 50% 30% 30%/60% 60% 40% 40%;animation:flamepulse var(--fp,1.2s) ease-in-out infinite;animation-delay:var(--fpdl,0s);}
+    @keyframes bamboo-sway{0%,100%{transform:rotate(-1deg);}50%{transform:rotate(1.5deg);}}
+
+    /* ── HEADER ── */
+    #chapter-tag{position:absolute;top:18px;left:22px;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.24em;color:var(--gold);text-transform:uppercase;opacity:0;transition:opacity .6s ease .3s;}
+    #chapter-tag.show{opacity:1;}
+    #scene-title{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cinzel',serif;font-size:clamp(1.5rem,4.2vw,2.8rem);font-weight:700;color:var(--gold2);text-align:center;text-shadow:0 0 40px rgba(201,168,76,.5),0 2px 5px rgba(0,0,0,.85);letter-spacing:.08em;line-height:1.2;pointer-events:none;opacity:0;transition:opacity .8s ease,top .8s ease,font-size .8s ease,transform .8s ease;}
+    #scene-title.vis-center{opacity:1;}
+    #scene-title.vis-up{opacity:1;top:16%;transform:translate(-50%,0);font-size:clamp(1.1rem,2.4vw,1.7rem);}
+    #subtitle{position:absolute;top:calc(50% + 56px);left:50%;transform:translateX(-50%);font-family:'Crimson Text',serif;font-style:italic;font-size:1rem;color:rgba(244,234,213,.55);letter-spacing:.16em;opacity:0;transition:opacity .6s ease .6s;text-align:center;white-space:nowrap;}
+    #subtitle.show{opacity:1;}
+
+    /* ── PROGRESS ── */
+    #progress{position:absolute;top:20px;right:22px;display:flex;gap:7px;}
+    .dot{width:6px;height:6px;border-radius:50%;background:rgba(201,168,76,.2);transition:background .4s ease;}
+    .dot.active{background:var(--gold);}
+    .dot.done{background:rgba(201,168,76,.45);}
+
+    /* ── FACT BADGE ── */
+    #fact-badge{position:absolute;top:44px;right:22px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.25);border-radius:3px;padding:8px 12px;max-width:200px;font-size:.74rem;color:rgba(244,234,213,.65);opacity:0;transition:opacity .5s ease .9s;}
+    #fact-badge.show{opacity:1;}
+    #fact-badge strong{display:block;color:var(--gold);font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.1em;margin-bottom:4px;}
+
+    /* ── MORAL FLAG INDICATOR ── */
+    #moral-track{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;opacity:0;transition:opacity .4s ease;}
+    #moral-track.show{opacity:1;}
+    .moral-dot{width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(192,57,43,.5);background:transparent;transition:all .4s ease;}
+    .moral-dot.earned{background:rgba(201,168,76,.6);border-color:var(--gold);}
+
+    /* ── SPEAKER ── */
+    #speaker{position:absolute;bottom:172px;left:24px;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;opacity:0;transition:opacity .4s ease;}
+    #speaker.show{opacity:1;}
+
+    /* ── PANEL ── */
+    #panel{background:linear-gradient(to right,rgba(4,8,6,.93),rgba(8,14,10,.9));border:1px solid rgba(201,168,76,.18);border-radius:4px;padding:20px 24px 16px;max-width:680px;box-shadow:0 0 50px rgba(0,0,0,.75),inset 0 1px 0 rgba(201,168,76,.08);backdrop-filter:blur(3px);opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease;}
+    #panel.show{opacity:1;transform:translateY(0);}
+    #narrative{font-size:clamp(.92rem,1.7vw,1.08rem);line-height:1.78;color:var(--text);min-height:72px;opacity:0;transition:opacity .7s ease;}
+    #narrative.show{opacity:1;}
+    #narrative em{color:var(--gold2);font-style:italic;}
+    #narrative strong{color:var(--cream);font-style:normal;}
+
+    /* ── CHOICES ── */
+    #choices{margin-top:14px;display:flex;flex-direction:column;gap:7px;}
+    .choice-btn{background:transparent;border:1px solid rgba(201,168,76,.32);color:var(--cream);font-family:'Crimson Text',Georgia,serif;font-size:1rem;padding:8px 15px;text-align:left;cursor:pointer;border-radius:2px;position:relative;overflow:hidden;transition:all .22s ease;opacity:0;transform:translateX(-6px);}
+    .choice-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(201,168,76,.12) 0%,transparent 100%);transform:translateX(-100%);transition:transform .28s ease;}
+    .choice-btn:hover::before{transform:translateX(0);}
+    .choice-btn:hover{border-color:rgba(201,168,76,.65);color:var(--gold2);}
+    .choice-btn.moral{border-color:rgba(192,57,43,.4);color:rgba(244,234,213,.9);}
+    .choice-btn.moral:hover{border-color:rgba(192,57,43,.8);color:#e8c4c4;}
+    .choice-btn.moral::after{content:'⚖';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:.8rem;opacity:.5;}
+    .choice-btn.ready{opacity:1;transform:translateX(0);transition:opacity .4s ease var(--cd,0s),transform .4s ease var(--cd,0s),border-color .22s ease,color .22s ease;}
+
+    /* ── TITLE CTA ── */
+    #title-cta{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .6s ease 1.2s;}
+    #title-cta.show{opacity:1;}
+    #title-cta button{background:transparent;border:1px solid rgba(201,168,76,.5);color:var(--cream);font-family:'Crimson Text',serif;font-size:1.1rem;padding:11px 32px;cursor:pointer;border-radius:2px;letter-spacing:.06em;transition:all .25s ease;}
+    #title-cta button:hover{border-color:var(--gold);color:var(--gold2);background:rgba(201,168,76,.08);}
+
+    /* ── ENDING SCREEN ── */
+    #ending-screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center;opacity:0;transition:opacity 1s ease;}
+    #ending-screen.show{opacity:1;}
+    .ending-label{font-family:'Cinzel',serif;font-size:.7rem;letter-spacing:.25em;color:var(--gold);text-transform:uppercase;margin-bottom:18px;}
+    .ending-title-el{font-family:'Cinzel',serif;font-size:clamp(1.4rem,3.5vw,2.2rem);font-weight:700;color:var(--gold2);margin-bottom:20px;line-height:1.2;text-shadow:0 0 30px rgba(201,168,76,.4);}
+    .ending-text{font-size:1.05rem;line-height:1.85;color:var(--text);max-width:560px;margin:0 auto 10px;}
+    .ending-quote{font-style:italic;color:rgba(201,168,76,.75);font-size:.95rem;margin-top:14px;margin-bottom:28px;}
+    .ending-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+    .ending-btn{background:transparent;border:1px solid rgba(201,168,76,.4);color:var(--cream);font-family:'Crimson Text',serif;font-size:.95rem;padding:9px 24px;cursor:pointer;border-radius:2px;transition:all .22s ease;}
+    .ending-btn:hover{border-color:var(--gold);color:var(--gold2);}
+
+    /* ── FADE ── */
+    #fade{position:absolute;inset:0;background:black;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:200;}
+    #fade.out{opacity:1;pointer-events:all;}
+
+    /* ── UI WRAPPER ── */
+    #ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;}
+
+    @media(max-width:580px){
+      #panel{padding:14px 14px 12px;}
+      #scene-title.vis-up{top:10%;}
+      #fact-badge{display:none;}
+      #title-cta{bottom:28px;}
+      #speaker{bottom:168px;}
+    }
+  </style>
+</head>
+<body>
+<div id="game">
+  <div id="bg" class="bg-title"></div>
+  <div id="art"></div>
+  <div id="fade"></div>
+
+  <div id="ending-screen">
+    <div class="ending-label" id="e-label"></div>
+    <div class="ending-title-el" id="e-title"></div>
+    <div class="ending-text" id="e-text"></div>
+    <div class="ending-quote" id="e-quote"></div>
+    <div class="ending-btns">
+      <button class="ending-btn" onclick="goTo('__restart')">✦ Hrát znovu</button>
+      <button class="ending-btn" onclick="window.open('https://plodyzeme.cz','_blank')">✦ Přejít do obchodu</button>
+    </div>
+  </div>
+
+  <div id="ui">
+    <div id="chapter-tag"></div>
+    <div id="scene-title"></div>
+    <div id="subtitle"></div>
+    <div id="progress"></div>
+    <div id="moral-track"><div class="moral-dot" id="md1"></div><div class="moral-dot" id="md2"></div></div>
+    <div id="fact-badge"><strong>VĚDĚLI JSTE?</strong><span id="fact-text"></span></div>
+    <div id="title-cta"><button id="start-btn">✦ Začít dobrodružství</button></div>
+    <div id="speaker"></div>
+    <div id="panel">
+      <div id="narrative"></div>
+      <div id="choices"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const STATE = { flag_market: false, flag_tree: false };
+
+// ═══════════════════════════════════════════
+// FACTS
+// ═══════════════════════════════════════════
+const FACTS = {
+  region:    'Mitragyna speciosa roste přirozeně v Thajsku, Indonésii, Malajsii a Papui Nové Guineji. Preferuje vlhké tropické lesy u řek do 500 m n. m.',
+  botany:    'Patří do čeledi mořenovitých (Rubiaceae) — příbuzná kávovníku (Coffea) i chinchonové kůře (Cinchona), zdroji chininu.',
+  alkaloids: 'Hlavní alkaloidy jsou mitragynin a 7-hydroxymitragynin. Celkem bylo izolováno přes 40 alkaloidů. Jejich poměr závisí na lokalitě, věku a době sklizně.',
+  height:    'Dospělé stromy dosahují 15–25 metrů výšky. V optimálních podmínkách rostou až metr ročně. Starší stromy mají vyšší alkaloidní koncentraci.',
+  tradition: 'Tradiční žvýkání čerstvých listů bylo součástí kultury farmářů — pro energii při polní práci, obdobně jako listy koky v Andách.',
+  harvest:   'Alkaloidní profil se mění v průběhu dne. Zkušení pěstitelé sbírají listy v konkrétních hodinách. Ruční sklizeň zachovává profil lépe než mechanická.',
+  legal:     'V Thajsku byl kratom zakázán v roce 1943. Zákaz byl zrušen v roce 2021. V Indonésii je pěstování legální. V ČR není klasifikován jako omamná látka.',
+  indonesia: 'Kalimantan a Sumatra jsou největšími světovými exportéry. Méně ritualizované, ale technicky precizní pěstitelství — globálně konkurenceschopná industrie.',
+  veins:     'Barva středové žilky (zelená, červená, bílá) odráží rozdílné alkaloidní profily. Na tom je založena kategorizace produktů: green, red, white vein.',
+  drying:    'Způsob sušení (na slunci vs. ve stínu vs. UV) zásadně mění alkaloidní profil. „Fermentované" odrůdy (Bentuangie) využívají řízené oxidace.',
+  rubiaceae: 'S více než 13 000 druhy jde o čtvrtou největší čeleď krytosemenných rostlin. Zahrnuje kávu, gardénii, chinin i gardu vonnou.',
+  age:       'Některé divoké stromy jsou staré desítky let. Starší stromy mají vyšší alkaloidní koncentraci — proto jsou divocí jedinci ceněni výše než plantážní.',
+};
+
+// ═══════════════════════════════════════════
+// PROGRESS PATH
+// ═══════════════════════════════════════════
+const PROGRESS_IDS = ['odlet_a','bangkok','market','village','jungle','tree','elder','return'];
+
+// ═══════════════════════════════════════════
+// SCENES
+// ═══════════════════════════════════════════
+const SCENES = {
+
+  // ── AKT I ─────────────────────────────────
+  odlet_a: {
+    bg:'prague', art:'stars+moon+trees+snow',
+    chapter:'Akt I — Odlet',
+    title:'Praha, únor',
+    text:'Na stole před vámi leží letenka. <em>Bangkok · Suvarnabhumi. Odlet za čtyři hodiny.</em>\n\nCesta, která začala jako obchodní záměr — poznat zdroj, pochopit produkt — se brzy stane něčím hlubším. Aspoň tak říkají ti, kteří podobnou cestu podnikli před vámi.\n\nZa oknem sněží. Praha spí.',
+    fact: null,
+    choices:[
+      {text:'⟶  Zamyslet se nad tím, co vlastně hledáte', next:'odlet_b'},
+      {text:'⟶  Vzít zavazadlo a jít', next:'bangkok'},
+    ]
+  },
+  odlet_b: {
+    bg:'prague', art:'stars+moon+trees+snow',
+    chapter:'Akt I — Odlet',
+    title:'Praha, únor',
+    text:'Kratom. <em>Mitragyna speciosa.</em> V Česku regulovaný, v Thajsku po staletí součástí každodenního života.\n\nProdáváte ho — ale co o něm skutečně víte? Víte, jak strom vypadá? Jak voní čerstvý list? Kdo ho sklízí a jak?\n\nTahle cesta je odpověď na otázky, které jste si nikdy dost jasně nepoložili.',
+    fact:'region',
+    choices:[
+      {text:'⟶  Na letiště', next:'bangkok'},
+    ]
+  },
+
+  // ── AKT II ────────────────────────────────
+  bangkok: {
+    bg:'bangkok', art:'temples+dust',
+    chapter:'Akt II — Přílet',
+    title:'Bangkok, Suvarnabhumi',
+    text:'Horko vás přivítá jako otevřená trouba. Bangkok pulzuje, trubí, voní a křičí ve dvaceti směrech najednou.\n\nNa letišti čeká posel s vaším jménem na kartičce. Veze vás k vlaku na sever. Krajina se mění — ploché rýžoviště, pak pahorky, pak les.',
+    fact: null,
+    choices:[
+      {text:'⟶  Sledovat krajinu za oknem', next:'bangkok_b'},
+      {text:'⟶  Dorazit přímo do Chiang Mai', next:'market'},
+    ]
+  },
+  bangkok_b: {
+    bg:'bangkok', art:'temples+dust',
+    chapter:'Akt II — Přílet',
+    title:'Z okna vlaku',
+    speaker:'Posel',
+    text:'Za oknem míjíte plantáže, které nepoznáte. Posel, starší muž s klidem v očích, si všimne vašeho pohledu.\n\n<em>„Manihot. Cassava,"</em> říká a ukáže na jedno pole. <em>„A tamhle — bambus. Kratom také tady kdysi byl. Teď je víc na severu, v kopcích."</em>\n\nZákon přesunul pěstování do hůře přístupných oblastí. Příroda si cestu vždy najde.',
+    fact:'legal',
+    choices:[
+      {text:'⟶  Dorazit do Chiang Mai', next:'market'},
+    ]
+  },
+
+  // ── AKT III ───────────────────────────────
+  market: {
+    bg:'market', art:'lanterns+dust',
+    chapter:'Akt III — Tržiště Warorot',
+    title:'Chiang Mai',
+    speaker:'Chai Wattanaporn',
+    text:'Tržiště Warorot je smyslová bouře — kardamom, galangal, sušené ryby, svazky neznámých bylin. U jednoho stánku stojí muž okolo padesáti let. Klidný, přesný. <em>Chai.</em>\n\nPodá vám ruku a ukáže na hrst sušeného materiálu.\n\n<em>„Mitragyna speciosa. Thajský název: krathom. Vidíte tu žilku? Přímá, silná — divoký strom, ne plantáž."</em>',
+    fact:'botany',
+    choices:[
+      {text:'⟶  Zeptat se na tradici', next:'market_b'},
+      {text:'⟶  Vydat se za stromem rovnou', next:'market_moral'},
+    ]
+  },
+  market_b: {
+    bg:'market', art:'lanterns+dust',
+    chapter:'Akt III — Tržiště',
+    title:'Stará moudrost',
+    speaker:'Chai Wattanaporn',
+    text:'Chai otevře starý herbář. Stránky popsané thajštinou, ale ilustrace jsou universální: tři vejčité listy, výrazná středová žilka, droboučké bílé květy.\n\n<em>„Farmáři ho žvýkali při práci. Ne pro únik — pro sílu a soustředění. Bylo to jako káva pro vás. Smlouva s tělem, ne útěk z něj."</em>\n\nZavře herbář pomalu, jako by šlo o archiválii.',
+    fact:'tradition',
+    choices:[
+      {text:'⟶  Pokračovat', next:'market_moral'},
+    ]
+  },
+  market_moral: {
+    bg:'market', art:'lanterns+dust',
+    chapter:'Akt III — Tržiště',
+    title:'Nabídka',
+    speaker: null,
+    text:'Vedlejší stánek. Prodavač vás osloví přes Chaie — nabízí levnější materiál, <em>„stejná kvalita, jiný zdroj."</em> Chai se zarazí. Je z toho lehce nepříjemně.\n\nPoznáváte, že jde o nestandardní nabídku. Možná padělání, možná nelegální přeprava. Chai to neříká — ale čeká.',
+    fact: null,
+    moral: true,
+    choices:[
+      {text:'⟶  Odmítnout — „Ne, děkuji."', next:'village', flag:'flag_market', flagVal:true, effect:'+ důvěra Chaiho'},
+      {text:'⟶  Koupit — „Je to jen obchod."', next:'village', flag:'flag_market', flagVal:false, effect:'Chai je zdrženlivý'},
+    ]
+  },
+
+  // ── AKT IV ────────────────────────────────
+  village: {
+    bg:'village', art:'fireflies+leaves',
+    chapter:'Akt IV — Vesnice pěstitelů',
+    title:'Horská vesnice',
+    text:'Dvacet domků, bambusové stěny, střechy z palmy. Děti vás pozorují ze vzdálenosti. Stařenka na verandě suší listy na podložce z trávy.\n\nChai vás představí rodině. Otec — pěstitel třetí generace. Rodina vás nechá sednout u stolu. Přinesou čaj — ne kratom, obyčejný zelený čaj. Úcta bez okázalosti.',
+    fact: null,
+    choices:[
+      {text:'⟶  Zeptat se na sklizeň', next:'village_harvest'},
+      {text:'⟶  Jet na Bali — jiný pohled', next:'bali'},
+      {text:'⟶  Jít přímo ke stromu', next:'jungle'},
+    ]
+  },
+  village_harvest: {
+    bg:'village', art:'fireflies+leaves',
+    chapter:'Akt IV — Vesnice',
+    title:'Umění sklizně',
+    speaker:'Pěstitel (přes Chaie)',
+    text:'Otec vstane a ukáže vám ruce. Mozoly. Silné, pracovité ruce.\n\n<em>„Sklízíme ručně. Každý list zvlášť. Ráno je alkaloidů méně — strom se teprve probouzí. Odpoledne, po vrcholném slunci — to je správný čas. Ale nikdy nepřebíráme víc než třetinu stromu. Strom si musí pamatovat, že jsme přátelé."</em>',
+    fact:'harvest',
+    choices:[
+      {text:'⟶  Jít ke stromu', next:'jungle'},
+    ]
+  },
+
+  // ── AKT V-B BALI ─────────────────────────
+  bali: {
+    bg:'bali', art:'lanterns+dust',
+    chapter:'Odbočka — Bali',
+    title:'Indonésie, Bali',
+    speaker:'Made Arta',
+    text:'Bali je jiné než Thajsko — hustší, barevnější, hlasněji duchovní. Made Arta vás vítá u svého pozemku s klidem člověka, který to slyšel mnohokrát.\n\n<em>„Aha, vy chcete příběh. Romantický. Šaman, džungle, moudrost starých."</em> Usměje se bez ironie. <em>„To taky existuje. Ale tady je to také prostě strom. Živí rodinu."</em>',
+    fact:'indonesia',
+    choices:[
+      {text:'⟶  Promluvit o rozdílech Thajsko vs. Indonésie', next:'bali_b'},
+      {text:'⟶  Přijmout jeho pohled a vrátit se', next:'jungle'},
+    ]
+  },
+  bali_b: {
+    bg:'bali', art:'lanterns+dust',
+    chapter:'Odbočka — Bali',
+    title:'Dva pohledy',
+    speaker:'Made Arta',
+    text:'<em>„V Thajsku je kratom kulturní, filozofický. Tady je zemědělský. Obojí je pravda."</em>\n\nMade vás zavede k vlastnímu stromu. Menší než thajský, mladší. Ale stejná vejčitá listová čepel, stejná silná žilka.\n\n<em>„Rostlina neví, kde roste. Záleží jen na tom, kdo ji pěstuje a proč."</em>\n\nJedna věta, která se vám zabydlí v hlavě na zbytek cesty.',
+    fact:'veins',
+    choices:[
+      {text:'⟶  Vrátit se do Thajska ke stromu', next:'jungle'},
+    ]
+  },
+
+  // ── AKT V ─────────────────────────────────
+  jungle: {
+    bg:'jungle', art:'mist+fireflies+leaves',
+    chapter:'Akt V — Do hlubin',
+    title:'Do nitra lesa',
+    speaker:'Chai Wattanaporn',
+    text:'Tři hodiny autem po silnici, která se zužuje na lesní cestu. Pak pěšky.\n\nDžungle je jiná, než cokoliv znáte z fotografií. Vlhkost. Zvuky bez jmen. Světlo filtrované miliony listů. Chai jde před vámi a mluví jen zřídka.\n\n<em>„Tady se nemluví zbytečně. Les poslouchá."</em>',
+    fact: null,
+    choices:[
+      {text:'⟶  Zeptat se na výšku stromů', next:'jungle_b'},
+      {text:'⟶  Mlčet a sledovat', next:'tree'},
+    ]
+  },
+  jungle_b: {
+    bg:'jungle', art:'mist+fireflies+leaves',
+    chapter:'Akt V — Džungle',
+    title:'Mladý strom',
+    speaker:'Chai Wattanaporn',
+    text:'Chai se zastaví u mladého stromku. Asi tři metry. Listy velké jako dlaň, lesklé.\n\n<em>„Pět let,"</em> říká. <em>„Za deset bude dvakrát tak vysoký. Za dvacet — takhle."</em> Ukáže výš, než vidíte.\n\n<em>„Dospělý strom má 15, někdy 25 metrů. Roste metr ročně, pokud mu dáte správnou půdu. Řeka poblíž, stín, teplo. Jako člověk — potřebuje správné podmínky."</em>',
+    fact:'height',
+    choices:[
+      {text:'⟶  Pokračovat ke stromu', next:'tree'},
+    ]
+  },
+
+  // ── AKT VI ────────────────────────────────
+  tree: {
+    bg:'tree', art:'rays+leaves',
+    chapter:'Akt VI — Setkání',
+    title:'Mitragyna speciosa',
+    text:'A pak ho uvidíte.\n\nDvacet pět stop výšky. Kmen silný jako stehno dospělého muže, šedohnědá kůra s jemnými rýhami. Listy velké jako dlaň — tmavě zelené, lesklé jako lak, se světlou středovou žilkou, která rozděluje každý list přesně napůl.\n\nChai se zastaví a mlčí. Čeká, až vy promluvíte první.',
+    fact:'alkaloids',
+    choices:[
+      {text:'⟶  Přiblížit se ke kmeni — dotknout se', next:'tree_b'},
+      {text:'⟶  Zůstat a pozorovat z uctivé vzdálenosti', next:'tree_moral'},
+    ]
+  },
+  tree_b: {
+    bg:'tree', art:'rays+leaves',
+    chapter:'Akt VI — Setkání',
+    title:'Pod korunou',
+    text:'Kůra je teplá. Podivně teplá na dotek — nebo je to jen vaše ruka, ohřátá poledním sluncem?\n\nStojíte pod korunou a poprvé to skutečně chápete. Tenhle strom není surovina. Není produktová karta. Je to živý organismus, který roste roky, než vydá své plody. A stále roste.',
+    fact: null,
+    choices:[
+      {text:'⟶  Zvednout spadlý list ze země', next:'tree_moral'},
+    ]
+  },
+  tree_moral: {
+    bg:'tree', art:'rays+leaves',
+    chapter:'Akt VI — Setkání',
+    title:'Rozhodnutí',
+    speaker:'Chai Wattanaporn',
+    text:'Nad vámi visí větev s dokonale vyvinutými listy. Jeden z nich se pomalu houpe ve větru.\n\nChai vás sleduje — ne varovně, jen pozorně. Ticho je plné.',
+    fact: null,
+    moral: true,
+    choices:[
+      {text:'⟶  Zeptat se Chaiho, zda smíte vzít jeden list', next:'tree_gift', flag:'flag_tree', flagVal:true, effect:'rituál darování'},
+      {text:'⟶  Vzít si list sami — „Je to jen list."', next:'tree_taken', flag:'flag_tree', flagVal:false, effect:'Chai mlčí'},
+    ]
+  },
+  tree_gift: {
+    bg:'tree', art:'rays+leaves',
+    chapter:'Akt VI — Setkání',
+    title:'Dar',
+    speaker:'Chai Wattanaporn',
+    text:'Chai se poprvé za celou cestu usmeje — teplý, opravdový úsměv.\n\nPřistoupí ke stromu, potichu řekne několik slov thajsky — ne jako modlitba, spíš jako pozdrav — a opatrně odtrhne jeden list. Podá vám ho oběma rukama.\n\n<em>„Takhle se to dělá. Vždy se ptáte."</em>',
+    fact: null,
+    choices:[
+      {text:'⟶  Jít za Khun Prasitem', next:'elder'},
+    ]
+  },
+  tree_taken: {
+    bg:'tree', art:'rays+leaves',
+    chapter:'Akt VI — Setkání',
+    title:'List',
+    speaker:'Chai Wattanaporn',
+    text:'List je mezi vašimi prsty. Hladký, voskový, s výraznou vůní — travnatou, mírně hořkou.\n\nChai se nedívá. Otočil se k jinému stromu. Mlčení trvá.\n\nPak klidně říká: <em>„Pojďme."</em> Nic víc.',
+    fact: null,
+    choices:[
+      {text:'⟶  Jít za Khun Prasitem', next:'elder'},
+    ]
+  },
+
+  // ── AKT VII ───────────────────────────────
+  elder: {
+    bg:'fire', art:'fire',
+    chapter:'Akt VII — Khun Prasit',
+    title:'U ohně',
+    speaker:'Khun Prasit (přes Chaie)',
+    text:'Stařec sedí u ohně. Osmdesát let, možná víc. Drží porcelánový šálek jako by byl z jiného světa — křehký v silných, zvětralých rukou.\n\n<em>„Khun Prasit pamatuje dobu, kdy kratom nebyl slovo pro zákon. Byl to jen strom. Jako rambutan. Jako tamarind."</em>',
+    fact: null,
+    choices:[
+      {text:'⟶  Zeptat se na smlouvu se stromem', next:'elder_contract'},
+      {text:'⟶  Zeptat se na jeho vzpomínky', next:'elder_memory'},
+    ]
+  },
+  elder_memory: {
+    bg:'fire', art:'fire',
+    chapter:'Akt VII — Khun Prasit',
+    title:'Paměť',
+    speaker:'Khun Prasit (přes Chaie)',
+    text:'Khun Prasit se zasměje — krátce, tiše.\n\n<em>„Mně bylo šestnáct, když mě otec poprvé vzal ke starému stromu. Ten strom byl starší než on. Staral se o něj jeho otec. A jeho otec před ním."</em>\n\n<em>„Teď je strom pryč. Vykáceli ho, když stavěli silnici. Ale já ještě vím, kde stál. A syn mého syna ho také bude vědět — protože mu to řeknu."</em>\n\nNeříká to smutně. Jen jako fakt.',
+    fact:'age',
+    choices:[
+      {text:'⟶  Zeptat se na smlouvu se stromem', next:'elder_contract'},
+    ]
+  },
+  elder_contract: {
+    bg:'fire', art:'fire',
+    chapter:'Akt VII — Khun Prasit',
+    title:'Smlouva',
+    speaker:'Khun Prasit (přes Chaie)',
+    text:'Khun Prasit zvedne šálek a podívá se do ohně. Pak hovoří pomalu:\n\n<em>„Každá rostlina je smlouva. Dáváte jí čas, péči, úctu — a ona vám vydá svou podstatu. Porušíte smlouvu a strom na vás zapomene. Nebude vás trestat. Prostě přestane být váš."</em>\n\nPauza. Jiskry stoupají k hvězdám.\n\n<em>„Vy v Evropě chcete produkt. To je v pořádku — produkty potřebujeme. Ale nezapomeňte na smlouvu, která za ním stojí."</em>',
+    fact: null,
+    choices:[
+      {text:'⟶  Poděkovat a odejít', next:'return'},
+    ]
+  },
+
+  // ── AKT VIII ──────────────────────────────
+  return: {
+    bg:'return', art:'stars+dawn',
+    chapter:'Epilog',
+    title:'Zpáteční cesta',
+    text:'Na letišti v Bangkoku sedíte s šálkem kávy, který chutná divně — příliš kyselý, příliš rychlý.\n\nVe svazku máte sušený list. Pár fotografií — strom, Chai, oheň u Khun Prasita.\n\nA příběh. Který budete vyprávět zákazníkům — ne jako marketingový text, ale jako pravdu.',
+    fact: null,
+    choices:[
+      {text:'✦  Zobrazit závěr', next:'__ending'},
+    ]
+  },
+};
+
+// ═══════════════════════════════════════════
+// ENDINGS
+// ═══════════════════════════════════════════
+const ENDINGS = {
+  A: {
+    label:'Konec A — Úcta a smlouva',
+    title:'Úcta a smlouva',
+    text:'Letíte domů. Ne s odpověďmi — ale se správnými otázkami. Za každým produktem na vašem webu stojí člověk jako Chai, strom jako ten, ke kterému jste se dotkli, a smlouva, kterou nyní rozumíte.\n\nVíte, odkud kratom pochází. A víte, co za ním stojí.',
+    quote:'„Vždy se ptáte." — Chai Wattanaporn',
+    bg:'end-a',
+  },
+  B: {
+    label:'Konec B — Porozumění',
+    title:'Cesta bez plné důvěry',
+    text:'Letíte domů s vědomím, které nemáte jak plně vyjádřit. Chai vám dal víc, než jste čekali — přestože ne vše, co mohl.\n\nCesta nebyla zbytečná. Příběh nezačíná etiketou. Ale musí někde začínat.',
+    quote:'„Rostlina neví, kde roste. Záleží jen na tom, kdo ji pěstuje a proč." — Made Arta',
+    bg:'end-b',
+  },
+  C: {
+    label:'Konec C — Obchodní cesta',
+    title:'Produkt a člověk',
+    text:'Letíte domů s fakty a fotografiemi. Strom jste viděli. Smlouvu jste neslyšeli — nebo jste ji neslyšet chtěli.\n\nPřesto: alespoň víte, jak vypadá. To je víc než většina.',
+    quote:'„Produkt existuje. Co s tím uděláte — to je na vás."',
+    bg:'end-c',
+  },
+};
+
+function getEnding() {
+  if (STATE.flag_market && STATE.flag_tree) return 'A';
+  if (STATE.flag_market || STATE.flag_tree) return 'B';
+  return 'C';
+}
+
+// ═══════════════════════════════════════════
+// ART RENDERER
+// ═══════════════════════════════════════════
+function rnd(min,max){ return min + Math.random()*(max-min); }
+
+function renderArt(key) {
+  const art = document.getElementById('art');
+  art.innerHTML = '';
+  const types = key.split('+');
+
+  if (types.includes('stars')) {
+    for (let i=0;i<85;i++){
+      const s=document.createElement('div'); s.className='star';
+      const sz=rnd(.5,2.2);
+      s.style.cssText=`width:${sz}px;height:${sz}px;top:${rnd(0,65)}%;left:${rnd(0,100)}%;--d:${rnd(2,5)}s;--a:${rnd(.15,.55)};--dl:${rnd(0,5)}s;`;
+      art.appendChild(s);
+    }
+  }
+  if (types.includes('moon')) {
+    const m=document.createElement('div'); m.className='moon'; art.appendChild(m);
+  }
+  if (types.includes('trees')) {
+    [{l:'4%',w:75,h:280},{l:'17%',w:55,h:210},{l:'71%',w:85,h:295},{l:'83%',w:60,h:230},{l:'91%',w:48,h:190}].forEach(p=>{
+      const t=document.createElement('div'); t.className='tree-sil';
+      t.style.cssText=`left:${p.l};width:${p.w}px;height:${p.h}px;`; art.appendChild(t);
+    });
+  }
+  if (types.includes('snow')) {
+    for (let i=0;i<22;i++){
+      const s=document.createElement('div'); s.className='particle';
+      s.style.cssText=`width:${rnd(2,3.5)}px;height:${rnd(2,3.5)}px;background:rgba(255,255,255,.65);top:${rnd(0,100)}%;left:${rnd(0,100)}%;--dur:${rnd(6,10)}s;--tx:${rnd(-25,25)}px;--ty:${rnd(60,120)}px;--mop:.55;--dl:${rnd(0,10)}s;`;
+      art.appendChild(s);
+    }
+  }
+  if (types.includes('temples')) {
+    [{l:'8%',w:58,h:115},{l:'28%',w:78,h:158},{l:'52%',w:96,h:176},{l:'76%',w:52,h:105}].forEach(c=>{
+      const t=document.createElement('div');
+      t.style.cssText=`position:absolute;bottom:58px;left:${c.l};width:${c.w}px;height:${c.h}px;background:rgba(6,2,0,.95);clip-path:polygon(10% 100%,10% 62%,0% 62%,15% 32%,5% 32%,25% 6%,50% 0%,75% 6%,95% 32%,85% 32%,100% 62%,90% 62%,90% 100%);`;
+      art.appendChild(t);
+    });
+    const g=document.createElement('div');
+    g.style.cssText='position:absolute;bottom:0;left:0;right:0;height:65px;background:linear-gradient(to top,#0e0400,transparent);';
+    art.appendChild(g);
+  }
+  if (types.includes('fireflies')) {
+    for (let i=0;i<18;i++){
+      const f=document.createElement('div'); f.className='particle';
+      f.style.cssText=`width:3px;height:3px;background:#90ff60;box-shadow:0 0 6px #60ff30;top:${rnd(20,80)}%;left:${rnd(0,100)}%;--dur:${rnd(4,8)}s;--tx:${rnd(-40,40)}px;--ty:-${rnd(30,60)}px;--mop:.8;--dl:${rnd(0,7)}s;`;
+      art.appendChild(f);
+    }
+  }
+  if (types.includes('dust')) {
+    for (let i=0;i<14;i++){
+      const d=document.createElement('div'); d.className='particle';
+      d.style.cssText=`width:${rnd(2,3.5)}px;height:${rnd(2,3.5)}px;background:rgba(255,200,100,.35);top:${rnd(0,100)}%;left:${rnd(0,100)}%;--dur:${rnd(5,9)}s;--tx:${rnd(-45,45)}px;--ty:-${rnd(35,60)}px;--mop:.45;--dl:${rnd(0,8)}s;`;
+      art.appendChild(d);
+    }
+  }
+  if (types.includes('lanterns')) {
+    for (let i=0;i<6;i++){
+      const l=document.createElement('div');
+      l.style.cssText=`position:absolute;width:13px;height:20px;background:rgba(255,155,35,.82);border-radius:40% 40% 50% 50%;box-shadow:0 0 18px rgba(255,130,0,.6);top:${rnd(8,40)}%;left:${8+i*15+rnd(0,6)}%;animation:pfloat ${rnd(3,5)}s ease-in-out infinite alternate;animation-delay:${rnd(0,2)}s;`;
+      art.appendChild(l);
+    }
+  }
+  if (types.includes('mist')) {
+    const m=document.createElement('div');
+    m.style.cssText='position:absolute;inset:0;background:radial-gradient(ellipse 85% 32% at 50% 42%,rgba(160,220,175,.07) 0%,transparent 70%),radial-gradient(ellipse 55% 20% at 18% 62%,rgba(160,220,175,.05) 0%,transparent 60%);animation:pfloat 9s ease-in-out infinite alternate;';
+    art.appendChild(m);
+  }
+  if (types.includes('leaves')) {
+    const colors=['rgba(45,130,55,.75)','rgba(30,100,45,.7)','rgba(60,150,65,.65)','rgba(25,90,40,.8)'];
+    for (let i=0;i<10;i++){
+      const l=document.createElement('div'); l.className='leaf';
+      l.style.cssText=`background:${colors[i%4]};top:-10px;left:${rnd(0,100)}%;--ld:${rnd(7,12)}s;--lx:${rnd(-70,70)}px;--ldl:${rnd(0,12)}s;`;
+      art.appendChild(l);
+    }
+  }
+  if (types.includes('rays')) {
+    const r=document.createElement('div');
+    r.style.cssText='position:absolute;inset:0;background:repeating-conic-gradient(from 78deg at 50% 115%,rgba(201,168,76,.035) 0deg,transparent 6deg,rgba(201,168,76,.018) 12deg,transparent 18deg);animation:pfloat 11s ease-in-out infinite alternate;';
+    art.appendChild(r);
+  }
+  if (types.includes('fire')) {
+    [{w:60,h:90,l:'33%',b:'8%',c:'rgba(255,90,10,.75)',fp:1.0},{w:40,h:65,l:'37%',b:'10%',c:'rgba(255,150,30,.65)',fp:1.3},{w:25,h:45,l:'41%',b:'11%',c:'rgba(255,220,80,.55)',fp:.9}].forEach((f,i)=>{
+      const el=document.createElement('div'); el.className='flame';
+      el.style.cssText=`width:${f.w}px;height:${f.h}px;background:radial-gradient(circle at 50% 80%,${f.c},transparent);bottom:${f.b};left:${f.l};--fp:${f.fp}s;--fpdl:${i*.15}s;transform-origin:50% 100%;`;
+      art.appendChild(el);
+    });
+    for (let i=0;i<22;i++){
+      const sp=document.createElement('div'); sp.className='particle';
+      sp.style.cssText=`width:${rnd(1,2.5)}px;height:${rnd(1,2.5)}px;background:rgba(255,${120+Math.floor(rnd(0,110))},25,.9);box-shadow:0 0 4px rgba(255,110,0,.5);bottom:${rnd(8,25)}%;left:${rnd(30,48)}%;--dur:${rnd(1.2,2.2)}s;--tx:${rnd(-25,25)}px;--ty:-${rnd(70,100)}px;--mop:.9;--dl:${rnd(0,2)}s;`;
+      art.appendChild(sp);
+    }
+    const glow=document.createElement('div');
+    glow.style.cssText='position:absolute;width:220px;height:180px;background:radial-gradient(circle,rgba(255,90,15,.18) 0%,transparent 70%);bottom:5%;left:28%;animation:pfloat 2.2s ease-in-out infinite alternate;';
+    art.appendChild(glow);
+  }
+  if (types.includes('dawn')) {
+    const d=document.createElement('div');
+    d.style.cssText='position:absolute;inset:0;background:radial-gradient(ellipse 48% 38% at 50% 100%,rgba(255,155,55,.14) 0%,transparent 70%);animation:pfloat 7s ease-in-out infinite alternate;';
+    art.appendChild(d);
+  }
+}
+
+// ═══════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════
+function renderProgress(id) {
+  const prog=document.getElementById('progress');
+  prog.innerHTML='';
+  const clean = id.replace(/_[a-z]$/,''); // strip _b, _c variants
+  const idx = PROGRESS_IDS.indexOf(id) !== -1 ? PROGRESS_IDS.indexOf(id) : PROGRESS_IDS.findIndex(p => id.startsWith(p));
+  PROGRESS_IDS.forEach((pid,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===idx?' active':i<idx?' done':'');
+    prog.appendChild(d);
+  });
+}
+
+function updateMoralTrack() {
+  document.getElementById('moral-track').classList.add('show');
+  document.getElementById('md1').className='moral-dot'+(STATE.flag_market?' earned':'');
+  document.getElementById('md2').className='moral-dot'+(STATE.flag_tree?' earned':'');
+}
+
+// ═══════════════════════════════════════════
+// TITLE SCREEN
+// ═══════════════════════════════════════════
+function showTitle() {
+  STATE.flag_market = false; STATE.flag_tree = false;
+  document.getElementById('ending-screen').style.display='none';
+  document.getElementById('ending-screen').classList.remove('show');
+  document.getElementById('ui').style.display='flex';
+
+  document.getElementById('bg').className='bg-title';
+  renderArt('stars+moon+trees+fireflies');
+  document.getElementById('chapter-tag').classList.remove('show');
+  document.getElementById('fact-badge').classList.remove('show');
+  document.getElementById('moral-track').classList.remove('show');
+  document.getElementById('panel').classList.remove('show');
+  document.getElementById('progress').innerHTML='';
+  document.getElementById('speaker').classList.remove('show');
+
+  const titleEl=document.getElementById('scene-title');
+  titleEl.innerHTML='CESTA KE STROMU';
+  titleEl.className='vis-center';
+
+  const sub=document.getElementById('subtitle');
+  sub.textContent='Mitragyna speciosa · Příběh původu';
+  sub.classList.add('show');
+
+  document.getElementById('title-cta').classList.add('show');
+}
+
+// ═══════════════════════════════════════════
+// GOTO
+// ═══════════════════════════════════════════
+function goTo(id) {
+  if (id === '__restart') { runTransition(showTitle); return; }
+  if (id === '__shop') { window.open('https://plodyzeme.cz','_blank'); return; }
+  if (id === '__ending') { runTransition(showEnding); return; }
+  const scene = SCENES[id];
+  if (!scene) return;
+  runTransition(() => applyScene(id, scene));
+}
+
+function runTransition(fn) {
+  const fade=document.getElementById('fade');
+  fade.classList.add('out');
+  setTimeout(()=>{ fn(); setTimeout(()=>fade.classList.remove('out'), 60); }, 460);
+}
+
+function applyScene(id, scene) {
+  document.getElementById('bg').className='bg-'+scene.bg;
+  renderArt(scene.art||'stars');
+
+  // Chapter tag
+  const chapterEl=document.getElementById('chapter-tag');
+  chapterEl.textContent=scene.chapter||'';
+  chapterEl.classList.toggle('show',!!scene.chapter);
+
+  // Title
+  const titleEl=document.getElementById('scene-title');
+  titleEl.innerHTML=scene.title||'';
+  titleEl.className='vis-up';
+
+  document.getElementById('subtitle').classList.remove('show');
+  document.getElementById('title-cta').classList.remove('show');
+
+  // Progress
+  renderProgress(id);
+  updateMoralTrack();
+
+  // Fact badge
+  const badge=document.getElementById('fact-badge');
+  const factText=document.getElementById('fact-text');
+  if (scene.fact && FACTS[scene.fact]) {
+    factText.textContent=FACTS[scene.fact];
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+
+  // Speaker
+  const speakerEl=document.getElementById('speaker');
+  if (scene.speaker) {
+    speakerEl.textContent=scene.speaker;
+    speakerEl.classList.add('show');
+  } else {
+    speakerEl.classList.remove('show');
+  }
+
+  // Panel
+  const panel=document.getElementById('panel');
+  const narrative=document.getElementById('narrative');
+  const choicesEl=document.getElementById('choices');
+  panel.classList.remove('show');
+  narrative.classList.remove('show');
+  choicesEl.innerHTML='';
+
+  setTimeout(()=>{
+    panel.classList.add('show');
+    narrative.innerHTML=(scene.text||'').replace(/\n/g,'<br>');
+    setTimeout(()=>{
+      narrative.classList.add('show');
+      setTimeout(()=>{
+        scene.choices.forEach((c,i)=>{
+          const btn=document.createElement('button');
+          btn.className='choice-btn'+(scene.moral?' moral':'');
+          btn.style.setProperty('--cd',(i*.14)+'s');
+
+          let label=c.text;
+          if (c.effect) label+=` <span style="font-size:.8rem;opacity:.55;font-style:italic;">— ${c.effect}</span>`;
+          btn.innerHTML=label;
+
+          btn.onclick=()=>{
+            // Apply flags from moral choices
+            if (c.flag !== undefined) STATE[c.flag]=c.flagVal;
+            goTo(c.next);
+          };
+          choicesEl.appendChild(btn);
+          requestAnimationFrame(()=>btn.classList.add('ready'));
+        });
+      },650);
+    },80);
+  },280);
+}
+
+// ═══════════════════════════════════════════
+// ENDING SCREEN
+// ═══════════════════════════════════════════
+function showEnding() {
+  const key = getEnding();
+  const ending = ENDINGS[key];
+
+  document.getElementById('ui').style.display='none';
+  document.getElementById('bg').className='bg-'+ending.bg;
+  renderArt('stars+dawn');
+
+  const es=document.getElementById('ending-screen');
+  es.style.display='flex';
+  document.getElementById('e-label').textContent=ending.label;
+  document.getElementById('e-title').textContent=ending.title;
+  document.getElementById('e-text').innerHTML=ending.text.replace(/\n/g,'<br>');
+  document.getElementById('e-quote').textContent=ending.quote;
+
+  setTimeout(()=>es.classList.add('show'),60);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+document.getElementById('start-btn').addEventListener('click',()=>{
+  document.getElementById('title-cta').classList.remove('show');
+  runTransition(()=>{
+    document.getElementById('subtitle').classList.remove('show');
+    applyScene('odlet_a', SCENES.odlet_a);
+  });
+});
+
+window.addEventListener('DOMContentLoaded', showTitle);
+</script>
+</body>
+</html>
